@@ -44,7 +44,7 @@ df_btc, df_macro, data_source = load_data(snapshot_stamp())
 
 # Header
 st.title("📊 Economic Intelligence & Financial Markets Platform")
-st.markdown("Production-grade analytical dashboard powered by PostgreSQL, Python, and Streamlit.")
+st.markdown("Brazilian macroeconomic indicators and Bitcoin prices from the PostgreSQL Gold layer, refreshed by a pipeline that checks every batch.")
 latest = max(pd.to_datetime(df_btc["date"]).max(), pd.to_datetime(df_macro["date"]).max())
 st.caption(f"Data: {data_source}, latest observation {latest:%Y-%m-%d}.")
 
