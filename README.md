@@ -20,7 +20,7 @@
 
 **🔗 Live dashboard:** [diegotddd-economic-data-platform.streamlit.app](https://diegotddd-economic-data-platform.streamlit.app) (reads the Gold snapshot that CI refreshes monthly from the live sources) · **Design decisions:** [`docs/adr/`](docs/adr/README.md)
 
-📄 **[Read the Full Engineering Case Study (PDF)](./manuscript/Economic_Platform_Case_Study.pdf)**
+📄 **[Read the engineering case study (PDF)](./manuscript/Economic_Platform_Case_Study.pdf)** (built from the repository by `scripts/build_case_study.py`)
 
 ---
 
@@ -45,10 +45,10 @@ flowchart LR
 
 ## 🚀 Demonstration & Visual Evidence
 
-**Ingestion & Orchestration Logs**
-Modular extraction scripts fetch, validate, and normalize raw JSON payloads into clean DataFrames before inserting them into the database.
+**Ingestion & orchestration log**
+The monthly `refresh-snapshot` run of 2026-11-18 against the live sources: every step succeeds on its first attempt, each batch passes the quality checks, and each Gold table is replaced in one transaction.
 
-![Ingestion and orchestration logs](./assets/logs.png)
+![Ingestion and orchestration log](./assets/logs.png)
 
 **PostgreSQL Gold Layer**
 Enforcing schema-on-write with ACID guarantees, ensuring analytical queries run on clean, normalized time-series data.
@@ -56,7 +56,7 @@ Enforcing schema-on-write with ACID guarantees, ensuring analytical queries run 
 ![PostgreSQL Gold layer query](./assets/database.png)
 
 **Macroeconomic Dashboard**
-Interactive Streamlit dashboard tracking USD/BRL exchange rate, unemployment, and IPCA inflation — powered by optimized SQL queries directly from the Gold layer.
+IPCA inflation, the USD/BRL exchange rate and unemployment. Locally the dashboard queries the PostgreSQL Gold layer; the public one reads the monthly snapshot and states its date.
 
 ![Macroeconomic indicators dashboard](./assets/macro.png)
 
@@ -66,9 +66,7 @@ Historical BTC-USD close price and trading volume, sourced via yfinance and serv
 ![Bitcoin dashboard](./assets/bitcoin.png)
 
 **CI/CD Automation (GitHub Actions)**
-Automated build-and-test pipeline validating code quality on every push.
-
-![GitHub Actions CI/CD pipeline](./assets/actions.png)
+Every push runs lint, the 23 tests against a PostgreSQL service, a dashboard render and a Docker build; the runs are public on the [Actions page](https://github.com/DiegoTDDD/Economic-data-platform/actions).
 
 ## 🛠️ Tech Stack & Components
 
@@ -76,10 +74,11 @@ Automated build-and-test pipeline validating code quality on every push.
 |---|---|---|
 | Ingestion | Python (requests, pandas) | API data extraction, JSON parsing, and type enforcement. |
 | Storage | PostgreSQL | ACID-compliant relational storage for clean time-series metrics. |
-| Orchestration | Python (orchestrator.py) | Execution sequencing, automatic retries for transient failures, and fail-fast on persistent errors. |
+| Orchestration | Python (orchestrator.py) | Execution sequencing, retries for transient failures (per HTTP call and per step), and fail-fast on persistent errors. |
+| Data quality | Python (analytics_models/quality.py) | Row counts, nulls, duplicates, future dates and plausible ranges checked before Gold is replaced. |
 | Infrastructure | Docker & Docker Compose | Network isolation, health-check-based startup ordering, and environment-agnostic reproducibility. |
-| CI/CD | GitHub Actions | Automated build and test pipeline on every repository push. |
-| Presentation | Streamlit & Plotly | Interactive operations console and real-time visualization. |
+| CI/CD | GitHub Actions | Lint, tests against PostgreSQL, dashboard render and Docker build on every push; a monthly run against the live sources. |
+| Presentation | Streamlit & Plotly | Interactive dashboard over the Gold layer (or its snapshot). |
 
 ## ⚙️ Run Locally
 
@@ -144,4 +143,4 @@ pytest          # PostgreSQL tests run when DB_PASSWORD (and DB_HOST/DB_PORT) po
 * **Banco Central do Brasil (BCB SGS):** IPCA inflation index (Series 433) and Unemployment Rate (Series 24369).
 * **yfinance API:** USD/BRL exchange rate and historical Bitcoin (BTC-USD) market prices.
 
-*Note: Raw data is dynamically extracted via APIs; no static datasets are hardcoded in the repository.*
+*Raw data is pulled from the APIs on every run. The only data in the repository is the Gold snapshot the monthly workflow exports for the public dashboard (`data/gold_snapshot/`).*

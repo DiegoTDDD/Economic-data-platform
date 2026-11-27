@@ -24,3 +24,4 @@ ignore = ["E402", "ANN401"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN", "T20"]
 "dashboards/**" = ["ANN", "T20", "E501"]
+"scripts/build_case_study.py" = ["ANN", "T20", "E501"]  # a document builder: long prose strings
