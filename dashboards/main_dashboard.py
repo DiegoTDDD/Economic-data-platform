@@ -15,8 +15,15 @@ st.set_page_config(page_title="Economic Intelligence", layout="wide")
 SNAPSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "gold_snapshot"
 
 
+def snapshot_stamp() -> tuple:
+    return tuple(p.stat().st_mtime for p in sorted(SNAPSHOT_DIR.glob("*.parquet")))
+
+
+# Streamlit Cloud updates a running app in place on a push and keeps cached results whose
+# function code did not change; the file's modification time in the arguments makes a new
+# committed file replace the cached one.
 @st.cache_data
-def load_data():
+def load_data(stamp: tuple = ()):
     """Gold tables from PostgreSQL when DB_PASSWORD is set, else the committed snapshot."""
     if os.getenv("DB_PASSWORD"):
         import sys
@@ -33,7 +40,7 @@ def load_data():
     return df_btc, df_macro, "snapshot of the Gold layer"
 
 
-df_btc, df_macro, data_source = load_data()
+df_btc, df_macro, data_source = load_data(snapshot_stamp())
 
 # Header
 st.title("📊 Economic Intelligence & Financial Markets Platform")
