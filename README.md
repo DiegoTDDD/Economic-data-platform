@@ -129,7 +129,7 @@ pytest          # PostgreSQL tests run when DB_PASSWORD (and DB_HOST/DB_PORT) po
 
 - **CI** (`ci_pipeline.yml`) runs on every push and pull request: `ruff` (type hints required, no `print` in pipeline code), all 23 tests against a PostgreSQL service, a render of the dashboard from the snapshot, and a Docker build.
 - **Refresh snapshot** (`refresh-snapshot.yml`) runs the real pipeline against the live sources every month on a fresh database, exports the Gold tables to `data/gold_snapshot/` for the public dashboard, and commits them only if every step and check passed.
-- **App health** (`app-health.yml`) opens the [live app](https://diegotddd-economic-data-platform.streamlit.app) in a real browser after each push and every 4 hours (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
+- **App health** (`app-health.yml`) opens the [live app](https://diegotddd-economic-data-platform.streamlit.app) in a real browser after each push and every hour (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
 - **Security audit** (`security-audit.yml`) audits `requirements.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
 
 ## ⚠️ Limitations
