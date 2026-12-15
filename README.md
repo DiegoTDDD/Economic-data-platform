@@ -18,13 +18,13 @@
 | One source down does not erase its history | Per-indicator replace: a missing indicator keeps its previous rows |
 | Duplicates are impossible | Unique indexes on `(date, indicator)` and `(date)` |
 
-**🔗 Live dashboard:** [diegotddd-economic-data-platform.streamlit.app](https://diegotddd-economic-data-platform.streamlit.app) (reads the Gold snapshot that CI refreshes monthly from the live sources) · **Design decisions:** [`docs/adr/`](docs/adr/README.md)
+**Live dashboard:** [diegotddd-economic-data-platform.streamlit.app](https://diegotddd-economic-data-platform.streamlit.app) (reads the Gold snapshot that CI refreshes monthly from the live sources) · **Design decisions:** [`docs/adr/`](docs/adr/README.md)
 
-📄 **[Read the engineering case study (PDF)](./manuscript/Economic_Platform_Case_Study.pdf)** (built from the repository by `scripts/build_case_study.py`)
+**[Read the engineering case study (PDF)](./manuscript/Economic_Platform_Case_Study.pdf)** (built from the repository by `scripts/build_case_study.py`)
 
 ---
 
-## 🏛️ Project Architecture & Pipeline Flow
+## Project Architecture & Pipeline Flow
 
 The platform is built as a modular, containerized ELT pipeline. It separates extraction, transactional storage, orchestration, and presentation into isolated layers to guarantee reproducibility and data integrity.
 
@@ -43,7 +43,7 @@ flowchart LR
     style D fill:#1f2937,stroke:#38bdf8,stroke-width:1px,color:#f8fafc
 ```
 
-## 🚀 Demonstration & Visual Evidence
+## Demonstration & Visual Evidence
 
 **Ingestion & orchestration log**
 The monthly `refresh-snapshot` run of 2026-11-18 against the live sources: every step succeeds on its first attempt, each batch passes the quality checks, and each Gold table is replaced in one transaction.
@@ -68,7 +68,7 @@ Historical BTC-USD close price and trading volume, sourced via yfinance and serv
 **CI/CD Automation (GitHub Actions)**
 Every push runs lint, the 23 tests against a PostgreSQL service, a dashboard render and a Docker build; the runs are public on the [Actions page](https://github.com/DiegoTDDD/Economic-data-platform/actions).
 
-## 🛠️ Tech Stack & Components
+## Tech Stack & Components
 
 | Layer | Component | Purpose |
 |---|---|---|
@@ -80,7 +80,7 @@ Every push runs lint, the 23 tests against a PostgreSQL service, a dashboard ren
 | CI/CD | GitHub Actions | Lint, tests against PostgreSQL, dashboard render and Docker build on every push; a monthly run against the live sources. |
 | Presentation | Streamlit & Plotly | Interactive dashboard over the Gold layer (or its snapshot). |
 
-## ⚙️ Run Locally
+## Run Locally
 
 **Prerequisites**
 * Docker Desktop
@@ -116,7 +116,7 @@ Open your browser and navigate to `http://localhost:8501`.
 docker compose down
 ```
 
-## 🧪 Tests
+## Tests
 
 ```bash
 pip install -r requirements-test.txt
@@ -125,20 +125,20 @@ pytest          # PostgreSQL tests run when DB_PASSWORD (and DB_HOST/DB_PORT) po
 
 23 tests: parsing recorded BCB and Yahoo payloads (including the MultiIndex columns of newer yfinance), the retry rules and their exact waits, every quality check, the orchestrator's step retries, and four tests against a real PostgreSQL (replace, rejected batch, rolled-back insert, missing source keeps its history).
 
-## 🔒 Automated Checks
+## Automated Checks
 
 - **CI** (`ci_pipeline.yml`) runs on every push and pull request: `ruff` (type hints required, no `print` in pipeline code), all 23 tests against a PostgreSQL service, a render of the dashboard from the snapshot, and a Docker build.
 - **Refresh snapshot** (`refresh-snapshot.yml`) runs the real pipeline against the live sources every month on a fresh database, exports the Gold tables to `data/gold_snapshot/` for the public dashboard, and commits them only if every step and check passed.
 - **App health** (`app-health.yml`) opens the [live app](https://diegotddd-economic-data-platform.streamlit.app) in a real browser after each push and every hour (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
 - **Security audit** (`security-audit.yml`) audits `requirements.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
 
-## ⚠️ Limitations
+## Limitations
 
 - **Full refresh each run.** Each run reloads the whole history: fine for a few thousand rows, but large series would need incremental loads.
 - **Time-based scheduling only.** Runs come from Docker Compose or the monthly workflow, with no event triggers or backfills (Airflow or Dagster would add those).
 - **Yahoo Finance is an unofficial API.** It is the most likely source to break, which is why it has retries and why a failure there does not erase history.
 
-## 📊 Data Sources
+## Data Sources
 
 * **Banco Central do Brasil (BCB SGS):** IPCA inflation index (Series 433) and Unemployment Rate (Series 24369).
 * **yfinance API:** USD/BRL exchange rate and historical Bitcoin (BTC-USD) market prices.
