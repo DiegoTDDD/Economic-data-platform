@@ -43,32 +43,35 @@ def load_data(stamp: tuple = ()):
 df_btc, df_macro, data_source = load_data(snapshot_stamp())
 
 # Header
-st.title("📊 Economic Intelligence & Financial Markets Platform")
+st.title("Economic Intelligence & Financial Markets Platform")
 st.markdown("Brazilian macroeconomic indicators and Bitcoin prices from the PostgreSQL Gold layer, refreshed by a pipeline that checks every batch.")
 latest = max(pd.to_datetime(df_btc["date"]).max(), pd.to_datetime(df_macro["date"]).max())
-st.caption(f"Data: {data_source}, latest observation {latest:%Y-%m-%d}.")
+refresh = ", refreshed every Monday" if data_source.startswith("snapshot") else ""
+st.caption(f"Data: {data_source}{refresh}, latest observation {latest:%Y-%m-%d}.")
 
 # Sidebar menu (Filters)
-st.sidebar.header("Filter Options")
+st.sidebar.header("Filters")
 indicators = df_macro['indicator_name'].unique().tolist()
-selected_indicators = st.sidebar.multiselect("Select Macroeconomic Indicators", indicators, default=indicators)
+selected_indicators = st.sidebar.multiselect("Macroeconomic indicators", indicators, default=indicators)
 
 # Dashboard tabs
-tab1, tab2 = st.tabs(["🚀 Cryptocurrency Analytics (Bitcoin)", "📈 Macroeconomic Indicators"])
+tab1, tab2 = st.tabs(["Bitcoin", "Macroeconomic indicators"])
 
 # Tab 1: Bitcoin
 with tab1:
-    st.subheader("Bitcoin Historical Close Price & Volume")
+    st.subheader("Bitcoin close price and volume")
 
-    fig_btc_price = px.line(df_btc, x='date', y='close_price', title="BTC-USD Daily Close Price")
+    fig_btc_price = px.line(df_btc, x='date', y='close_price', title="BTC-USD daily close",
+                            labels={'date': 'Date', 'close_price': 'Close (USD)'})
     st.plotly_chart(fig_btc_price, width="stretch")
 
-    fig_btc_vol = px.area(df_btc, x='date', y='volume', title="BTC-USD Trading Volume")
+    fig_btc_vol = px.area(df_btc, x='date', y='volume', title="BTC-USD daily trading volume",
+                          labels={'date': 'Date', 'volume': 'Volume (USD)'})
     st.plotly_chart(fig_btc_vol, width="stretch")
 
 # Tab 2: Macroeconomics (updated with independent subplots)
 with tab2:
-    st.subheader("Macroeconomic Intelligence (BCB SGS)")
+    st.subheader("Brazilian indicators from the Central Bank (BCB SGS)")
 
     if not selected_indicators:
         st.warning("Please select at least one indicator from the sidebar.")
@@ -103,7 +106,7 @@ with tab2:
         fig_macro.update_layout(
             height=280 * len(selected_indicators),
             showlegend=False,
-            title_text="Macroeconomic Indicators Time Series",
+            title_text="Each indicator on its own scale",
             margin=dict(t=50, b=40, l=40, r=40)
         )
 

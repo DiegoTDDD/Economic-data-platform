@@ -2,17 +2,17 @@ name: Refresh Gold snapshot
 
 # Runs the real pipeline (BCB and Yahoo Finance -> quality checks -> PostgreSQL Gold) on a
 # fresh database, exports the Gold tables to data/gold_snapshot/ and commits them if they
-# changed. The public dashboard reads that snapshot. Monthly and on demand. A source that
+# changed. The public dashboard reads that snapshot. Weekly and on demand, so the public data is never more than a week old. A source that
 # is down fails the run (Bitcoin) or is skipped with a warning (one macro indicator);
 # nothing is committed unless the whole pipeline and its checks pass.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "37 9 4 * *"
+    - cron: "37 9 * * 1"  # Mondays
 
 permissions:
   contents: write   # to commit the refreshed snapshot
-  actions: write    # only used to keep the monthly schedule enabled (see last step)
+  actions: write    # only used to keep the weekly schedule enabled (see last step)
 
 jobs:
   refresh:
@@ -74,7 +74,7 @@ jobs:
           git commit -m "data: refresh the Gold snapshot"
           git push
 
-      - name: Keep the monthly schedule enabled
+      - name: Keep the weekly schedule enabled
         if: ${{ always() && github.event_name == 'schedule' }}
         continue-on-error: true
         env:
