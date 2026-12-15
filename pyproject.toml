@@ -12,6 +12,14 @@ testpaths = ["tests"]
 addopts = "-ra"
 filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
 
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["tests/*", "*/tests/*", ".github/*", "dashboards/*", "scripts/*"]
+
+[tool.coverage.report]
+skip_covered = true
+
 [tool.mypy]
 python_version = "3.11"
 files = ["analytics_models", "dashboards", "scripts", "database_init.py", "export_snapshot.py", "monitor.py", "orchestrator.py"]

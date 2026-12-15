@@ -61,7 +61,7 @@ jobs:
       run: mypy
 
     - name: Run the tests (including PostgreSQL)
-      run: pytest -v
+      run: pytest -v --cov --cov-report=term
 
     - name: The dashboard renders from the committed snapshot
       run: |
