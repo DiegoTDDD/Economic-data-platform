@@ -66,7 +66,7 @@ Historical BTC-USD close price and trading volume, sourced via yfinance and serv
 ![Bitcoin dashboard](./assets/bitcoin.png)
 
 **CI/CD Automation (GitHub Actions)**
-Every push runs lint, the 23 tests against a PostgreSQL service, a dashboard render and a Docker build; the runs are public on the [Actions page](https://github.com/DiegoTDDD/Economic-data-platform/actions).
+Every push runs lint, the 30 tests against a PostgreSQL service, a dashboard render and a Docker build; the runs are public on the [Actions page](https://github.com/DiegoTDDD/Economic-data-platform/actions).
 
 ## Tech Stack & Components
 
@@ -123,11 +123,11 @@ pip install -r requirements-test.txt
 pytest          # PostgreSQL tests run when DB_PASSWORD (and DB_HOST/DB_PORT) point at a database
 ```
 
-23 tests: parsing recorded BCB and Yahoo payloads (including the MultiIndex columns of newer yfinance), the retry rules and their exact waits, every quality check, the orchestrator's step retries, and four tests against a real PostgreSQL (replace, rejected batch, rolled-back insert, missing source keeps its history).
+30 tests: parsing recorded BCB and Yahoo payloads (including the MultiIndex columns of newer yfinance), the retry rules and their exact waits, every quality check, the orchestrator's step retries, and four tests against a real PostgreSQL (replace, rejected batch, rolled-back insert, missing source keeps its history).
 
 ## Automated Checks
 
-- **CI** (`ci_pipeline.yml`) runs on every push and pull request: `ruff` (type hints required, no `print` in pipeline code), all 23 tests against a PostgreSQL service, a render of the dashboard from the snapshot, and a Docker build.
+- **CI** (`ci_pipeline.yml`) runs on every push and pull request: `ruff` (type hints required, no `print` in pipeline code), all 30 tests against a PostgreSQL service, a render of the dashboard from the snapshot, and a Docker build.
 - **Refresh snapshot** (`refresh-snapshot.yml`) runs the real pipeline against the live sources every week on a fresh database, exports the Gold tables to `data/gold_snapshot/` for the public dashboard, and commits them only if every step and check passed.
 - **App health** (`app-health.yml`) opens the [live app](https://diegotddd-economic-data-platform.streamlit.app) in a real browser after each push and on an hourly schedule. GitHub runs that schedule irregularly, so the portfolio's [demos-awake](https://github.com/DiegoTDDD/diegotddd.github.io/blob/main/.github/workflows/demos-awake.yml) loop also opens it about every 5.5 hours (waking it if it was asleep, so a visitor never meets the sleep screen Streamlit shows after 12 hours without a visit) and fails if the app shows an error.
 - **Security audit** (`security-audit.yml`) audits `requirements.txt` with `pip-audit` whenever dependencies change and every Monday. It fails only when a vulnerable package has a fixed version available.
